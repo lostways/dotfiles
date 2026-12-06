@@ -16,6 +16,51 @@ fi
 cli=(utils files fish tmux nvim gh)
 desktop=("${cli[@]}" fonts hyprland files system yazi wiremix zen-browser)
 
+usage() {
+    cat <<USAGE
+Usage: ./install.sh [--dry-run] <profile|script>...
+       ./install.sh -h | --help
+
+Options:
+  --dry-run   print what would run without installing anything
+  -h, --help  show this help
+
+Profiles:
+  cli         ${cli[*]}
+  desktop     cli + ${desktop[*]:${#cli[@]}}
+
+Scripts (scripts/<name>.sh):
+  claude       Claude Code (native installer)
+  docker       Docker Engine from Docker's apt repo
+  files        link dotfiles into \$HOME with GNU stow
+  fish         fish shell, handed off from bash
+  fonts        install fonts
+  gh           GitHub CLI
+  gimp         GIMP
+  hyprland     Hyprland and its dependencies
+  inkdrop      Inkdrop notes
+  localsend    LocalSend dependencies
+  npm          Node and npm from NodeSource
+  nvim         Neovim (official release) and plugins
+  python       Python
+  rust         Rust via rustup
+  sshd         OpenSSH server
+  system       system config files from etc/ into /etc
+  tableview    Tabiew table viewer
+  tmux         tmux and TPM
+  utils        ripgrep and other utilities
+  wiremix      wiremix, a pipewire audio TUI
+  yazi         yazi file manager
+  zen-browser  Zen Browser
+  zsh          zsh
+
+Examples:
+  ./install.sh cli
+  ./install.sh --dry-run desktop
+  ./install.sh docker python
+USAGE
+}
+
 log() {
     if [[ $dry_run == "1" ]]; then
         echo -e "[DRY_RUN] \033[1;33m$1\033[0m"
@@ -41,6 +86,11 @@ fi
 export -f log
 export dry_run
 export script_dir
+
+if [[ $# == 0 || $1 == "-h" || $1 == "--help" ]]; then
+    usage
+    exit 0
+fi
 
 log "script dir: $script_dir"
 
