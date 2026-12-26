@@ -40,13 +40,13 @@ fi
 # TypeScript 7 is a native (Go) build of tsc with a built-in language server,
 # the JS/TS LSP without node. nvim-lspconfig's tsc config uses it and skips
 # older node based tsc binaries that don't have the language server.
+# The repo also releases betas and VS Code extensions, only vX.Y.Z tags are tsc.
 log "Installing TypeScript 7 (tsc)..."
-ts_tag=$(curl -fsSL "https://api.github.com/repos/microsoft/typescript-go/releases?per_page=30" \
-    | grep -o '"tag_name": *"typescript/v[^"]*"' | head -1 | cut -d'"' -f4)
+ts_tag=$(curl -fsSL "https://api.github.com/repos/microsoft/TypeScript/releases?per_page=30" \
+    | grep -oE '"tag_name": *"v[0-9]+\.[0-9]+\.[0-9]+"' | cut -d'"' -f4 | sort -V | tail -1)
 if [[ -n $ts_tag ]]; then
-    ts_tag_url=$(printf '%s' "$ts_tag" | sed 's|/|%2F|g')
     rm -rf /tmp/tsgo && mkdir /tmp/tsgo
-    curl -fL -o /tmp/tsgo/ts.tgz "https://github.com/microsoft/typescript-go/releases/download/$ts_tag_url/typescript-linux-$biome_arch.tgz"
+    curl -fL -o /tmp/tsgo/ts.tgz "https://github.com/microsoft/TypeScript/releases/download/$ts_tag/typescript-linux-$biome_arch.tgz"
     tar -xzf /tmp/tsgo/ts.tgz -C /tmp/tsgo
     # tsc loads the lib*.d.ts files next to it, so keep the directory together
     sudo rm -rf /opt/typescript7
