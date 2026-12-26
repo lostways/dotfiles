@@ -82,6 +82,3 @@ nvim --headless "+Lazy! restore" +qa
 
 log "Installing treesitter parsers..."
 nvim --headless "+lua require('nvim-treesitter').install(vim.g.ts_parsers):wait(300000)" +qa
-
-# Copilot is the only part of the config that needs node
-log "Run :Copilot setup in nvim to sign in to GitHub Copilot (needs Node, ./install.sh npm)"
