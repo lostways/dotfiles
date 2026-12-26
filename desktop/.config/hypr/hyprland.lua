@@ -22,6 +22,7 @@ hl.monitor({
 local terminal    = "alacritty"
 local fileManager = "alacritty -e yazi"
 local menu        = "wofi --show drun --allow-images"
+local screenshot  = "$HOME/.local/scripts/screenshot"
 
 
 -------------------
@@ -159,6 +160,11 @@ hl.bind(mainMod .. " + V",      hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + SPACE",  hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + F",      hl.dsp.window.fullscreen())
 hl.bind(mainMod .. " + ESCAPE", hl.dsp.exec_cmd("wlogout"))
+
+-- Screenshots, saved to ~/Pictures/Screenshots
+hl.bind("Print",               hl.dsp.exec_cmd(screenshot .. " region"))
+hl.bind("SHIFT + Print",       hl.dsp.exec_cmd(screenshot .. " screen"))
+hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd(screenshot .. " edit"))
 
 -- Move focus with mainMod + arrow keys
 hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))

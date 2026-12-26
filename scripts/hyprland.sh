@@ -27,6 +27,10 @@ sudo apt-get install -y hyprland \
   swayosd \
   dunst \
   wl-clipboard \
+  grim \
+  slurp \
+  swappy \
+  libnotify-bin \
   wlogout \
   network-manager \
   network-manager-applet

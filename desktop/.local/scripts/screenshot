@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Usage: screenshot [region|screen|edit]
+#   region  select an area, save it and copy it to the clipboard (default)
+#   screen  same, for everything on screen
+#   edit    select an area and annotate it in swappy
+mode=${1:-region}
+dir="$HOME/Pictures/Screenshots"
+file="$dir/$(date +%Y-%m-%d_%H-%M-%S).png"
+
+case $mode in
+    region|screen|edit) ;;
+    *) echo "usage: screenshot [region|screen|edit]" >&2; exit 1 ;;
+esac
+
+mkdir -p "$dir"
+
+args=()
+if [[ $mode != screen ]]; then
+    # don't stack selections if the key is pressed again
+    pidof slurp >/dev/null && exit 0
+    # slurp fails when the selection is cancelled with Escape
+    geometry=$(slurp) || exit 0
+    args=(-g "$geometry")
+fi
+
+if [[ $mode == edit ]]; then
+    grim "${args[@]}" - | swappy -f - -o "$file"
+    exit
+fi
+
+grim "${args[@]}" "$file" || exit 1
+wl-copy --type image/png < "$file"
+notify-send -i "$file" "Screenshot copied" "$file"
