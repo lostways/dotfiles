@@ -1,7 +1,7 @@
 #!/usr/bin/bash
 
 # Install Python
-python_version="3.13.7"
+python_version="3.14.11"
 
 # ================
 # Install build deps for pyenv
