@@ -27,6 +27,7 @@ sudo apt-get install -y hyprland \
   swayosd \
   dunst \
   wl-clipboard \
+  kitty \
   grim \
   slurp \
   swappy \

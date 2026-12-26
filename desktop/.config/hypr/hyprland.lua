@@ -20,7 +20,7 @@ hl.monitor({
 ---------------------
 
 local terminal    = "alacritty"
-local fileManager = "alacritty -e yazi"
+local fileManager = "kitty yazi" -- Alacritty can't show image previews
 local menu        = "wofi --show drun --allow-images"
 local screenshot  = "$HOME/.local/scripts/screenshot"
 
