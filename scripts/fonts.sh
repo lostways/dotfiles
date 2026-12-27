@@ -3,6 +3,7 @@
 # ==============
 
 log "Installing fonts..."
+sudo apt-get install -y unzip fontconfig
 if [ ! -d ~/.local/share/fonts ]; then
     mkdir -p ~/.local/share/fonts
 fi
