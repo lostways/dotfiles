@@ -19,6 +19,9 @@ sudo apt-get -y install bat
 log "Installing lsd..."
 sudo apt-get -y install lsd
 
+log "Installing restic..."
+sudo apt-get -y install restic
+
 # Ubuntu installs these as batcat and fdfind, link them to their usual names
 log "Linking bat and fd into ~/.local/bin..."
 mkdir -p ~/.local/bin

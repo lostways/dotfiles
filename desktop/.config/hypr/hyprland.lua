@@ -33,6 +33,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("waybar & hyprpaper")
     hl.exec_cmd("swayosd-server")
     hl.exec_cmd("nm-applet --indicator")
+    hl.exec_cmd("/usr/libexec/hyprpolkitagent") -- admin password prompts
 end)
 
 

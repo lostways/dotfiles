@@ -1,0 +1,5 @@
+# Ubuntu Server uses systemd-networkd, hand the network to NetworkManager so it
+# shows up in the tray (nm-applet)
+network:
+  version: 2
+  renderer: NetworkManager

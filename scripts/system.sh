@@ -12,13 +12,30 @@ while IFS= read -r -d '' file; do
     rel=${file#./}
     target="/etc/$rel"
 
+    mode=644
+    case $rel in
+        netplan/*)
+            # would cut off a server that doesn't have NetworkManager
+            if ! command -v NetworkManager >/dev/null; then
+                log "Skipping $target (NetworkManager is not installed)"
+                continue
+            fi
+            # netplan warns about files others can read, they can hold passwords
+            mode=600
+            ;;
+    esac
+
     if cmp -s "$file" "$target"; then
+        continue
+    fi
+    # cmp can't read root only files, a dry run shouldn't ask for a password
+    if [[ $dry_run == "0" && $mode == 600 ]] && sudo cmp -s "$file" "$target"; then
         continue
     fi
 
     log "Installing $target"
     if [[ $dry_run == "0" ]]; then
-        sudo install -Dm644 "$file" "$target"
+        sudo install -Dm$mode "$file" "$target"
     fi
     changed+=("$rel")
 done < <(find . -type f -print0)
@@ -33,6 +50,12 @@ for rel in "${changed[@]}"; do
     case $rel in
         systemd/logind.conf.d/*)
             reload_logind=1
+            ;;
+        netplan/*)
+            # netplan apply would drop the connection the install is using
+            if [[ $dry_run == "0" ]]; then
+                note "Restart to hand the network over to NetworkManager"
+            fi
             ;;
     esac
 done
