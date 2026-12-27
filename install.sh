@@ -12,9 +12,10 @@ fi
 
 # Profiles run their scripts in order. files has to run before fish (plugin
 # list), tmux and nvim (plugin installs need their configs). desktop runs
-# files again after hyprland so the desktop package gets linked.
+# files again after hyprland so the desktop package gets linked. system has to run
+# after hyprland, it only hands the network to NetworkManager once that exists.
 cli=(utils files fish tmux nvim gh)
-desktop=("${cli[@]}" fonts hyprland files system yazi wiremix zen-browser)
+desktop=("${cli[@]}" fonts hyprland files system greetd yazi wiremix zen-browser)
 
 usage() {
     cat <<USAGE
@@ -22,7 +23,8 @@ Usage: ./install.sh [--dry-run] <profile|script>...
        ./install.sh -h | --help
 
 Options:
-  --dry-run   print what would run without installing anything
+  --dry-run   show what would run and which files would change, without
+              installing anything
   -h, --help  show this help
 
 Profiles:
@@ -37,6 +39,7 @@ Scripts (scripts/<name>.sh):
   fonts        install fonts
   gh           GitHub CLI
   gimp         GIMP
+  greetd       login screen (greetd and tuigreet), skipped if there is one already
   hyprland     Hyprland and its dependencies
   inkdrop      Inkdrop notes
   localsend    LocalSend dependencies
@@ -48,7 +51,7 @@ Scripts (scripts/<name>.sh):
   system       system config files from etc/ into /etc
   tableview    Tabiew table viewer
   tmux         tmux and TPM
-  utils        ripgrep and other utilities
+  utils        ripgrep, restic and other utilities
   wiremix      wiremix, a pipewire audio TUI
   yazi         yazi file manager
   zen-browser  Zen Browser
@@ -83,7 +86,13 @@ if ! command -v sudo >/dev/null; then
     fi
 fi
 
+# Something to do by hand once everything is installed, shown at the end
+note() {
+    echo "$1" >> "$notes_file"
+}
+
 export -f log
+export -f note
 export dry_run
 export script_dir
 
@@ -110,13 +119,55 @@ for script in "${scripts[@]}"; do
     fi
 done
 
+# lib/report-errors.sh adds every failed command to errors_file, scripts add to
+# notes_file with note
+work_dir=$(mktemp -d)
+trap 'rm -rf "$work_dir"' EXIT
+export errors_file="$work_dir/errors"
+export notes_file="$work_dir/notes"
+touch "$errors_file" "$notes_file"
+
+# Print what failed and what's left to do, and exit with 1 if anything failed
+finish() {
+    if [[ -s $notes_file ]]; then
+        echo
+        log "Left to do:"
+        sort -u "$notes_file" | sed 's/^/  - /'
+    fi
+    echo
+    if [[ -s $errors_file ]]; then
+        echo -e "\033[1;31mFinished with errors:\033[0m" >&2
+        sed 's/^/  - /' "$errors_file" >&2
+        exit 1
+    fi
+    log "Finished without errors"
+    exit 0
+}
+
+# Without this Ctrl-C only stops the current script and the next one starts
+trap 'echo "install.sh: interrupted" >> "$errors_file"; finish' INT
+
 # Fresh systems (and containers) start with empty package lists
 if [[ $dry_run == "0" ]]; then
     log "Updating package lists..."
-    sudo apt-get update
+    sudo apt-get update || echo "install.sh: apt-get update failed" >> "$errors_file"
 fi
 
 for script in "${scripts[@]}"; do
+    # only these two know how to do a dry run
+    if [[ $dry_run == "1" && $script != "files" && $script != "system" ]]; then
+        log "Would run $script"
+        continue
+    fi
+
     log "Running $script"
-    bash $script_dir/scripts/$script.sh
+    errors_before=$(wc -l < "$errors_file")
+    BASH_ENV="$script_dir/lib/report-errors.sh" bash "$script_dir/scripts/$script.sh"
+    status=$?
+    # scripts that give up with exit 1 don't have a failed command to report
+    if [[ $status != 0 && $(wc -l < "$errors_file") == "$errors_before" ]]; then
+        echo "$script.sh: stopped early (exit $status)" >> "$errors_file"
+    fi
 done
+
+finish
